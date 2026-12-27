@@ -6,13 +6,8 @@
   "compatibilityLevel": "JAVA_17",
   "plugin": "com.brokenkeyboard.usefulspyglass.mixin.UsefulSpyglassMixinPlugin",
   "mixins": [
-    "EyeOfEnderMixin",
-    "PlayerMixin",
-    "ServerEntityMixin",
-    "TrackedEntityMixin"
   ],
   "client": [
-    "AbstractClientPlayerMixin",
     "MPGameModeMixin",
     "RayTracingMixin",
     "WailaTickHandlerMixin"

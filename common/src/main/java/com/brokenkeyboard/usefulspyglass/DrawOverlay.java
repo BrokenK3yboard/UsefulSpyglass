@@ -37,36 +37,36 @@ public class DrawOverlay {
 
     @SuppressWarnings("deprecation")
     public static void drawGUI(GuiGraphics graphics) {
-
         int screenWidth = CLIENT.getWindow().getGuiScaledWidth();
         int screenHeight = CLIENT.getWindow().getGuiScaledHeight();
         int xPos = (int) (screenWidth * ClientConfig.HUD_X.get());
         int yPos = (int) (screenHeight * ClientConfig.HUD_Y.get());
-        ArrayList<InfoTooltip> tooltips = new ArrayList<>(), eventTooltips = new ArrayList<>();
-        TooltipDimensions dimension = createTooltips(hitResult, tooltips, eventTooltips);
+        ArrayList<InfoTooltip> tooltips = new ArrayList<>();
+        ArrayList<InfoTooltip> eventTooltips = new ArrayList<>();
+        TooltipDimensions tooltipDimensions = createTooltips(hitResult, tooltips, eventTooltips);
 
         boolean isBlock = DrawOverlay.hitResult instanceof BlockHitResult && CLIENT.player != null;
-        boolean oneLine = tooltips.size() == 1;
+        boolean isOneLineTooltip = tooltips.size() == 1;
         boolean hasExtraTooltips = !eventTooltips.isEmpty();
-        int rectangleLeft = xPos - dimension.WIDTH / 2;
-        int rectangleX = adjustAxis(rectangleLeft, dimension.WIDTH, screenWidth);
-        int rectangleY = adjustAxis(yPos, dimension.BASE_HEIGHT + dimension.EXTRA_HEIGHT, screenHeight);
-        int margin = hasExtraTooltips ? (hitResult instanceof BlockHitResult && oneLine ? 8 : 2) : 0;
-        int rectangleHeight = isBlock && oneLine && !hasExtraTooltips ? 18 : dimension.BASE_HEIGHT + dimension.EXTRA_HEIGHT + margin;
-        int yOffset = isBlock && oneLine ? rectangleY + CLIENT.font.lineHeight - (CLIENT.font.lineHeight / 2) : rectangleY;
+        int originalRectangleX = xPos - tooltipDimensions.width / 2;
+        int rectangleX = clampPosWithinScreen(originalRectangleX, tooltipDimensions.width, screenWidth);
+        int rectangleY = clampPosWithinScreen(yPos, tooltipDimensions.baseTooltipsHeight + tooltipDimensions.extraTooltipsHeight, screenHeight);
+        int extraTooltipHeight = hasExtraTooltips ? (isBlock && isOneLineTooltip ? 8 : 2) : 0;
+        int rectangleHeight = isBlock && isOneLineTooltip && !hasExtraTooltips ? 18 : tooltipDimensions.baseTooltipsHeight + tooltipDimensions.extraTooltipsHeight + extraTooltipHeight;
+        int yOffset = isBlock && isOneLineTooltip ? rectangleY + CLIENT.font.lineHeight - (CLIENT.font.lineHeight / 2) : rectangleY;
 
         graphics.pose().pushPose();
-        graphics.drawManaged(() -> TooltipRenderUtil.renderTooltipBackground(graphics, rectangleX, rectangleY, dimension.WIDTH, rectangleHeight, 400));
+        graphics.drawManaged(() -> TooltipRenderUtil.renderTooltipBackground(graphics, rectangleX, rectangleY, tooltipDimensions.width, rectangleHeight, 400));
 
         if (isBlock) {
             BlockState state = CLIENT.player.level().getBlockState(((BlockHitResult) hitResult).getBlockPos());
             ItemStack stack = state.getBlock().getCloneItemStack(CLIENT.player.level(), ((BlockHitResult) hitResult).getBlockPos(), state);
-            int stackYPos = oneLine ? rectangleY : rectangleY + dimension.BASE_HEIGHT / 2 - 8;
-            renderStack(graphics, stack, xPos - dimension.X_OFFSET, stackYPos);
+            int stackYPos = isOneLineTooltip ? rectangleY : rectangleY + tooltipDimensions.baseTooltipsHeight / 2 - 8;
+            renderStack(graphics, stack, xPos - tooltipDimensions.baseTooltipsXOffset, stackYPos);
         }
 
         for (InfoTooltip info : tooltips) {
-            info.render(graphics, xPos - dimension.X_OFFSET, yOffset);
+            info.render(graphics, xPos - tooltipDimensions.baseTooltipsXOffset, yOffset);
             yOffset += info.getHeight();
         }
 
@@ -75,27 +75,30 @@ public class DrawOverlay {
         }
 
         for (InfoTooltip info : eventTooltips) {
-            info.render(graphics, xPos - dimension.X_OFFSET_EXTRA, yOffset);
+            info.render(graphics, xPos - tooltipDimensions.extraTooltipsXOffset, yOffset);
             yOffset += info.getHeight();
         }
         graphics.pose().popPose();
     }
 
     private static TooltipDimensions createTooltips(HitResult result, ArrayList<InfoTooltip> tooltips, ArrayList<InfoTooltip> eventTooltips) {
-        MutableInt baseWidth = new MutableInt(0), baseHeight = new MutableInt(0), extraWidth = new MutableInt(0), extraHeight = new MutableInt(0);
-        ArrayList<ClientTooltipComponent> toAdd = new ArrayList<>();
+        MutableInt tooltipsWidth = new MutableInt(0);
+        MutableInt tooltipsHeight = new MutableInt(0);
+        MutableInt extraTooltipsWidth = new MutableInt(0);
+        MutableInt extraTooltipsHeight = new MutableInt(0);
+        ArrayList<ClientTooltipComponent> tooltipLines = new ArrayList<>();
 
         if (result instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity entity) {
             String entityName = entity.getDisplayName().getString();
 
-            Consumer<ClientTooltipComponent> textConsumer = tooltip -> {
+            Consumer<ClientTooltipComponent> createEntityTextLine = tooltip -> {
                 InfoTooltip.Text text = new InfoTooltip.Text(tooltip);
                 tooltips.add(text);
-                baseHeight.add(text.getHeight());
-                baseWidth.setValue(Math.max(baseWidth.getValue(), text.getWidth()));
+                tooltipsHeight.add(text.getHeight());
+                tooltipsWidth.setValue(Math.max(tooltipsWidth.getValue(), text.getWidth()));
             };
 
-            createTextLines(textConsumer, entityName, getEntityColor(entity));
+            createTextLines(createEntityTextLine, entityName, getEntityColor(entity));
 
             Map<InfoTooltip.Icon, ClientTooltipComponent> map = new HashMap<>();
             map.put(InfoTooltip.Icon.HEALTH, ClientTooltipComponent.create(Component.literal(String.valueOf((int) entity.getHealth())).getVisualOrderText()));
@@ -106,48 +109,48 @@ public class DrawOverlay {
 
             InfoTooltip.MobStatus status = new InfoTooltip.MobStatus(map);
             tooltips.add(status);
-            baseHeight.add(status.getHeight());
-            baseWidth.setValue(Math.max(baseWidth.getValue(), status.getWidth()));
+            tooltipsHeight.add(status.getHeight());
+            tooltipsWidth.setValue(Math.max(tooltipsWidth.getValue(), status.getWidth()));
 
             if (ClientConfig.DISPLAY_NAMESPACE.get()) {
                 String namespace = MODLIST.get(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
-                createTextLines(textConsumer, namespace, ChatFormatting.BLUE);
+                createTextLines(createEntityTextLine, namespace, ChatFormatting.BLUE);
             }
 
-            Services.PLATFORM.livingTooltipCallback(entity, toAdd);
+            Services.PLATFORM.livingTooltipCallback(entity, tooltipLines);
         } else if (result instanceof BlockHitResult blockHit && CLIENT.player != null) {
             BlockPos pos = blockHit.getBlockPos();
             BlockState state = CLIENT.player.level().getBlockState(pos);
             String blockName = state.getBlock().getName().getString();
 
-            Consumer<ClientTooltipComponent> textConsumer = tooltip -> {
+            Consumer<ClientTooltipComponent> createBlockTextLine = tooltip -> {
                 InfoTooltip.Text text = new InfoTooltip.BlockName(tooltip);
                 tooltips.add(text);
-                baseHeight.add(text.getHeight());
-                baseWidth.setValue(Math.max(baseWidth.getValue(), text.getWidth()));
+                tooltipsHeight.add(text.getHeight());
+                tooltipsWidth.setValue(Math.max(tooltipsWidth.getValue(), text.getWidth()));
             };
 
-            createTextLines(textConsumer, blockName, ChatFormatting.WHITE);
+            createTextLines(createBlockTextLine, blockName, ChatFormatting.WHITE);
 
             if (ClientConfig.DISPLAY_NAMESPACE.get()) {
                 String namespace = MODLIST.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace());
-                createTextLines(textConsumer, namespace, ChatFormatting.BLUE);
+                createTextLines(createBlockTextLine, namespace, ChatFormatting.BLUE);
             }
 
-            Services.PLATFORM.blockTooltipCallback(state, pos, toAdd);
+            Services.PLATFORM.blockTooltipCallback(state, pos, tooltipLines);
         }
 
-        for (ClientTooltipComponent component : toAdd) {
+        for (ClientTooltipComponent component : tooltipLines) {
             InfoTooltip.Text text = new InfoTooltip.Text(component);
             eventTooltips.add(text);
-            extraHeight.add(text.getHeight());
-            extraWidth.setValue(Math.max(extraWidth.getValue(), text.getWidth()));
+            extraTooltipsHeight.add(text.getHeight());
+            extraTooltipsWidth.setValue(Math.max(extraTooltipsWidth.getValue(), text.getWidth()));
         }
 
-        int xOffset = baseWidth.getValue() / 2;
-        int xOffsetExtra = baseWidth.getValue() > extraWidth.getValue() ? xOffset : extraWidth.getValue() / 2;
-        int width = Math.max(baseWidth.getValue(), extraWidth.getValue());
-        return new TooltipDimensions(xOffset, baseHeight.getValue(), xOffsetExtra, extraHeight.getValue(), width);
+        int baseTooltipsXOffset = tooltipsWidth.getValue() / 2;
+        int extraTooltipsXOffset = tooltipsWidth.getValue() > extraTooltipsWidth.getValue() ? baseTooltipsXOffset : extraTooltipsWidth.getValue() / 2;
+        int width = Math.max(tooltipsWidth.getValue(), extraTooltipsWidth.getValue());
+        return new TooltipDimensions(baseTooltipsXOffset, tooltipsHeight.getValue(), extraTooltipsXOffset, extraTooltipsHeight.getValue(), width);
     }
 
     private static void createTextLines(Consumer<ClientTooltipComponent> consumer, String text, ChatFormatting color) {
@@ -175,7 +178,7 @@ public class DrawOverlay {
         }
     }
 
-    private static int adjustAxis(int pos, int offset, int max) {
+    private static int clampPosWithinScreen(int pos, int offset, int max) {
         if (pos - 4 < 0) {
             return 4;
         } else if (pos + offset + 4 > max) {
@@ -204,5 +207,5 @@ public class DrawOverlay {
         graphics.pose().popPose();
     }
 
-    private record TooltipDimensions(int X_OFFSET, int BASE_HEIGHT, int X_OFFSET_EXTRA, int EXTRA_HEIGHT, int WIDTH) { }
+    private record TooltipDimensions(int baseTooltipsXOffset, int baseTooltipsHeight, int extraTooltipsXOffset, int extraTooltipsHeight, int width) { }
 }

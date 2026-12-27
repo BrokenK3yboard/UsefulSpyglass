@@ -8,14 +8,9 @@
   "mixins": [
     "EnchantmentHelperMixin",
     "EnchantmentMixin",
-    "EyeOfEnderMixin",
-    "LivingEntityMixin",
-    "PlayerMixin",
-    "ServerEntityMixin",
-    "TrackedEntityMixin"
+    "LivingEntityMixin"
   ],
   "client": [
-    "AbstractClientPlayerMixin",
     "MPGameModeMixin",
     "RayTracingMixin",
     "WailaTickHandlerMixin"

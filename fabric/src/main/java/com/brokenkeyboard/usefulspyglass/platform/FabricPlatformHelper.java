@@ -1,11 +1,12 @@
 package com.brokenkeyboard.usefulspyglass.platform;
 
+import com.brokenkeyboard.usefulspyglass.Constants;
 import com.brokenkeyboard.usefulspyglass.EntityFinder;
 import com.brokenkeyboard.usefulspyglass.ModRegistry;
 import com.brokenkeyboard.usefulspyglass.Trinkets;
 import com.brokenkeyboard.usefulspyglass.api.event.BlockTooltipCallback;
 import com.brokenkeyboard.usefulspyglass.api.event.LivingTooltipCallback;
-import com.brokenkeyboard.usefulspyglass.handler.ServerHandler;
+import com.brokenkeyboard.usefulspyglass.util.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.packet.SpyglassEnchPacket;
 import com.github.exopandora.shouldersurfing.api.client.ShoulderSurfing;
 import com.github.exopandora.shouldersurfing.api.model.PickContext;
@@ -46,7 +47,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
         Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack1) > 0;
 
         return (EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack) > 0) ||
-                (FabricLoader.getInstance().isModLoaded("trinkets") && Trinkets.checkTrinkets(player, predicate) && !ServerHandler.usingPrecision(player) && stack.getItem() != Items.SPYGLASS);
+                (FabricLoader.getInstance().isModLoaded("trinkets") && Trinkets.checkTrinkets(player, predicate) && !ServerUtil.usingPrecision(player) && stack.getItem() != Items.SPYGLASS);
     }
 
     @Override
@@ -63,7 +64,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
         ItemStack stack = player.isUsingItem() ? player.getUseItem() : player.getItemInHand(InteractionHand.MAIN_HAND);
         if (!(stack.getItem() instanceof ProjectileWeaponItem)) return false;
 
-        if (FabricLoader.getInstance().getObjectShare().get(ModRegistry.MOD_ID + ":" + stack.getItem()) instanceof Predicate<?> predicate) {
+        if (FabricLoader.getInstance().getObjectShare().get(Constants.MOD_ID + ":" + stack.getItem()) instanceof Predicate<?> predicate) {
             try {
                 return ((Predicate<LivingEntity>) predicate).test(player);
             } catch (ClassCastException exception) {
@@ -77,7 +78,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
     public HitResult getHitResult(Camera camera, float partialTick, Player player) {
         if (FabricLoader.getInstance().isModLoaded("shouldersurfing") && ShoulderSurfing.getInstance().isShoulderSurfing()) {
             PickContext pickContext = new PickContext.Builder(camera).withEntity(player).withFluidContext(ClipContext.Fluid.NONE).build();
-            return ShoulderSurfing.getInstance().getObjectPicker().pick(pickContext, 100, partialTick, Minecraft.getInstance().gameMode);
+            return ShoulderSurfing.getInstance().getObjectPicker().pick(pickContext.toNewApi(), 100, partialTick, Minecraft.getInstance().gameMode);
         }
         return EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
     }

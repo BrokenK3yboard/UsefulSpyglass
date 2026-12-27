@@ -1,7 +1,7 @@
 package com.brokenkeyboard.usefulspyglass;
 
 import com.brokenkeyboard.usefulspyglass.config.ClientConfig;
-import com.brokenkeyboard.usefulspyglass.handler.ClientHandler;
+import com.brokenkeyboard.usefulspyglass.util.ClientUtil;
 import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -20,8 +20,8 @@ public final class ClientEvents implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ForgeConfigRegistry.INSTANCE.register(ModRegistry.MOD_ID, ModConfig.Type.CLIENT, ClientConfig.SPEC);
-        ClientTickEvents.END_CLIENT_TICK.register(ClientHandler::handleClientTick);
+        ForgeConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        ClientTickEvents.END_CLIENT_TICK.register(ClientUtil::handleClientTick);
         EntityRendererRegistry.register(ModRegistry.SPOTTER_EYE, context -> new ThrownItemRenderer<>(context, 1.0F, true));
 
         HudRenderCallback.EVENT.register((graphics, tickDelta) -> {

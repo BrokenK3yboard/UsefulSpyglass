@@ -1,7 +1,7 @@
 package com.brokenkeyboard.usefulspyglass;
 
 import com.brokenkeyboard.usefulspyglass.config.CommonConfig;
-import com.brokenkeyboard.usefulspyglass.handler.ServerHandler;
+import com.brokenkeyboard.usefulspyglass.util.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.packet.SpyglassEnchPacket;
 import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
 import net.fabricmc.api.ModInitializer;
@@ -16,14 +16,13 @@ import java.util.function.BiConsumer;
 
 public class UsefulSpyglass implements ModInitializer {
 
-    public static final PacketType<SpyglassEnchPacket> MARKING_TYPE = PacketType.create(new ResourceLocation(ModRegistry.MOD_ID, "marking"), SpyglassEnchPacket::new);
+    public static final PacketType<SpyglassEnchPacket> MARKING_TYPE = PacketType.create(ModRegistry.location("marking"), SpyglassEnchPacket::new);
 
     @Override
     public void onInitialize() {
-        ForgeConfigRegistry.INSTANCE.register(ModRegistry.MOD_ID, ModConfig.Type.COMMON, CommonConfig.SPEC);
-        Registry.register(BuiltInRegistries.ENTITY_TYPE, new ResourceLocation(ModRegistry.MOD_ID, "watcher_eye"), ModRegistry.SPOTTER_EYE);
+        ForgeConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.COMMON, CommonConfig.SPEC);
         ModRegistry.registerEnchantment(bind(BuiltInRegistries.ENCHANTMENT));
-        ServerPlayNetworking.registerGlobalReceiver(MARKING_TYPE.getId(), (server, player, handler, buf, responseSender) -> ServerHandler.handleEnchantments(player));
+        ServerPlayNetworking.registerGlobalReceiver(MARKING_TYPE.getId(), (server, player, handler, buf, responseSender) -> ServerUtil.handleEnchantments(player));
     }
 
     private static <T> BiConsumer<ResourceLocation, T> bind(Registry<? super T> registry) {

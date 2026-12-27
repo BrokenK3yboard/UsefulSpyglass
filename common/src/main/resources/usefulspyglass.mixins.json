@@ -8,12 +8,17 @@
     "AbstractArrowMixin",
     "EntityAccessor",
     "EyeOfEnderAccessor",
+    "EyeOfEnderMixin",
     "ItemMixin",
+    "PlayerMixin",
     "ProjectileMixin",
+    "ServerEntityMixin",
     "ServerPlayerMixin",
-    "SPGameModeMixin"
+    "SPGameModeMixin",
+    "TrackedEntityMixin"
   ],
   "client": [
+    "AbstractClientPlayerMixin"
   ],
   "server": [
   ],

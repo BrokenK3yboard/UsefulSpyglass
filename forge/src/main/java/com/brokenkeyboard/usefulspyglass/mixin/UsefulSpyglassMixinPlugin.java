@@ -20,7 +20,7 @@ public class UsefulSpyglassMixinPlugin implements IMixinConfigPlugin {
     );
 
     @Override
-    public void onLoad(String s) {
+    public void onLoad(String mixinPackage) {
 
     }
 
@@ -35,7 +35,7 @@ public class UsefulSpyglassMixinPlugin implements IMixinConfigPlugin {
     }
 
     @Override
-    public void acceptTargets(Set<String> set, Set<String> set1) {
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
 
     }
 

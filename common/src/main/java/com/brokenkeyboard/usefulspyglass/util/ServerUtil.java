@@ -1,4 +1,4 @@
-package com.brokenkeyboard.usefulspyglass.handler;
+package com.brokenkeyboard.usefulspyglass.util;
 
 import com.brokenkeyboard.usefulspyglass.EntityFinder;
 import com.brokenkeyboard.usefulspyglass.MarkedEntitiesAccess;
@@ -21,7 +21,7 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.function.Predicate;
 
-public class ServerHandler {
+public class ServerUtil {
 
     private static final Predicate<Player> USING_PRECISION = player -> !player.getCooldowns().isOnCooldown(Items.SPYGLASS) && Services.PLATFORM.hasPrecision(player) && player.isCrouching();
     private static final Predicate<LivingEntity> BOW = (entity -> entity.getUseItem().getItem() instanceof BowItem && (BowItem.getPowerForTime(entity.getTicksUsingItem()) >= 1.0F));
@@ -35,7 +35,7 @@ public class ServerHandler {
         HitResult result = EntityFinder.getAimedObject(player.level(), player, player.getEyePosition(1.0F), player.getViewVector(1.0F).normalize());
 
         if (Services.PLATFORM.hasSpyglassEnchant(player, ModRegistry.MARKING) && result instanceof EntityHitResult entity) {
-            ((MarkedEntitiesAccess) player).us$getMarkedEntities().addEntity(entity.getEntity(), CommonConfig.MARKING_DURATION.get());
+            ((MarkedEntitiesAccess) player).us$getMarkedEntities().addMarkedEntity(entity.getEntity(), CommonConfig.MARKING_DURATION.get());
             player.getCooldowns().addCooldown(Items.SPYGLASS, (int) (CommonConfig.MARKING_DURATION.get() * 0.8));
         } else if (Services.PLATFORM.hasSpyglassEnchant(player, ModRegistry.SPOTTER)) {
             SpotterEye eye = new SpotterEye(player.level(), player.getX(), player.getY(0.5), player.getZ(), player);

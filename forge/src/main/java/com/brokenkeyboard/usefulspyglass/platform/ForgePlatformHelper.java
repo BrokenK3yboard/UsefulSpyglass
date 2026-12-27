@@ -6,7 +6,7 @@ import com.brokenkeyboard.usefulspyglass.ModRegistry;
 import com.brokenkeyboard.usefulspyglass.UsefulSpyglass;
 import com.brokenkeyboard.usefulspyglass.api.event.BlockTooltipEvent;
 import com.brokenkeyboard.usefulspyglass.api.event.LivingTooltipEvent;
-import com.brokenkeyboard.usefulspyglass.handler.ServerHandler;
+import com.brokenkeyboard.usefulspyglass.util.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.PacketHandler;
 import com.github.exopandora.shouldersurfing.api.client.ShoulderSurfing;
 import com.github.exopandora.shouldersurfing.api.model.PickContext;
@@ -48,7 +48,7 @@ public class ForgePlatformHelper implements IPlatformHelper {
         Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getTagEnchantmentLevel(enchantment, stack1) > 0;
 
         return (EnchantmentHelper.getTagEnchantmentLevel(enchantment, stack) > 0) ||
-                (ModList.get().isLoaded("curios") && Curios.checkCurios(player, predicate) && !ServerHandler.usingPrecision(player)
+                (ModList.get().isLoaded("curios") && Curios.checkCurios(player, predicate) && !ServerUtil.usingPrecision(player)
                 && stack.getItem() != Items.SPYGLASS);
     }
 
@@ -77,7 +77,7 @@ public class ForgePlatformHelper implements IPlatformHelper {
     public HitResult getHitResult(Camera camera, float partialTick, Player player) {
         if (ModList.get().isLoaded("shouldersurfing") && ShoulderSurfing.getInstance().isShoulderSurfing()) {
             PickContext pickContext = new PickContext.Builder(camera).withEntity(player).withFluidContext(ClipContext.Fluid.NONE).build();
-            return ShoulderSurfing.getInstance().getObjectPicker().pick(pickContext, 100, partialTick, Minecraft.getInstance().gameMode);
+            return ShoulderSurfing.getInstance().getObjectPicker().pick(pickContext.toNewApi(), 100, partialTick, Minecraft.getInstance().gameMode);
         }
         return EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
     }

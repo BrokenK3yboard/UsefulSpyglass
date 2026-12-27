@@ -2,7 +2,7 @@ package com.brokenkeyboard.usefulspyglass;
 
 import com.brokenkeyboard.usefulspyglass.config.ClientConfig;
 import com.brokenkeyboard.usefulspyglass.config.CommonConfig;
-import com.brokenkeyboard.usefulspyglass.handler.ClientHandler;
+import com.brokenkeyboard.usefulspyglass.util.ClientUtil;
 import com.brokenkeyboard.usefulspyglass.network.PacketHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
@@ -38,13 +38,13 @@ import java.util.function.Supplier;
 
 import static com.brokenkeyboard.usefulspyglass.DrawOverlay.hitResult;
 
-@Mod(ModRegistry.MOD_ID)
+@Mod(Constants.MOD_ID)
 public class UsefulSpyglass {
 
     public static final ArrayList<Predicate<?>> PRECISION_COMPATIBLE = new ArrayList<>();
     public static final String IMC_ID = "precision";
 
-    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ModRegistry.MOD_ID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Constants.MOD_ID);
     public static final Supplier<EntityType<?>> WATCHER_EYE = ENTITIES.register("watcher_eye", () -> ModRegistry.SPOTTER_EYE);
 
     public UsefulSpyglass(FMLJavaModLoadingContext context) {
@@ -64,7 +64,7 @@ public class UsefulSpyglass {
         });
     }
 
-    @Mod.EventBusSubscriber(modid = ModRegistry.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+    @Mod.EventBusSubscriber(modid = Constants.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class RegistryEvents {
 
         @SubscribeEvent
@@ -73,7 +73,7 @@ public class UsefulSpyglass {
         }
     }
 
-    @Mod.EventBusSubscriber(modid = ModRegistry.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @Mod.EventBusSubscriber(modid = Constants.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientRegistryEvents {
 
         @SubscribeEvent
@@ -88,7 +88,7 @@ public class UsefulSpyglass {
         }
     }
 
-    @Mod.EventBusSubscriber(modid = ModRegistry.MOD_ID)
+    @Mod.EventBusSubscriber(modid = Constants.MOD_ID)
     public static class Events {
 
         @SubscribeEvent
@@ -100,13 +100,13 @@ public class UsefulSpyglass {
         }
     }
 
-    @Mod.EventBusSubscriber(modid = ModRegistry.MOD_ID, value = Dist.CLIENT)
+    @Mod.EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT)
     public static class ClientEvents {
 
         @SubscribeEvent
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
-            ClientHandler.handleClientTick(Minecraft.getInstance());
+            ClientUtil.handleClientTick(Minecraft.getInstance());
         }
     }
 

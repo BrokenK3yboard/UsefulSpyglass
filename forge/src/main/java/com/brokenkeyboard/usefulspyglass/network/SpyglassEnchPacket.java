@@ -1,6 +1,6 @@
 package com.brokenkeyboard.usefulspyglass.network;
 
-import com.brokenkeyboard.usefulspyglass.handler.ServerHandler;
+import com.brokenkeyboard.usefulspyglass.util.ServerUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 
@@ -16,7 +16,7 @@ public class SpyglassEnchPacket {
 
     public static void handle(SpyglassEnchPacket packet, Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> ServerHandler.handleEnchantments(context.getSender()));
+        context.enqueueWork(() -> ServerUtil.handleEnchantments(context.getSender()));
         supplier.get().setPacketHandled(true);
     }
 }

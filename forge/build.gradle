@@ -22,7 +22,7 @@ legacyForge {
 
     def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
     if (at.exists()) {
-        accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
+        accessTransformers = [at]
     }
     parchment {
         minecraftVersion = parchment_minecraft
@@ -53,13 +53,12 @@ sourceSets.main.resources.srcDir 'src/generated/resources'
 dependencies {
     compileOnly project(":common")
     annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT:processor")
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4"))
-    implementation(jarJar("io.github.llamalad7:mixinextras-forge:0.5.4"))
-    compileOnly 'org.jetbrains:annotations:26.0.1'
-    modImplementation "maven.modrinth:jade:${jade_version}+forge"
-    implementation "maven.modrinth:shoulder-surfing-reloaded:${shoulder_surfing_version}+forge"
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:0.5.5"))
+    modImplementation "maven.modrinth:jade:${jade_version_forge}+forge"
     runtimeOnly("top.theillusivec4.curios:curios-forge:${curios_version}")
     compileOnly("top.theillusivec4.curios:curios-forge:${curios_version}:api")
+    implementation "maven.modrinth:shoulder-surfing-reloaded:${shoulder_surfing_version}+forge"
 }
 
 jar {

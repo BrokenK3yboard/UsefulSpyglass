@@ -1,8 +1,6 @@
 package com.brokenkeyboard.usefulspyglass.mixin;
 
-import com.brokenkeyboard.usefulspyglass.enchantment.MarkingEnchantment;
-import com.brokenkeyboard.usefulspyglass.enchantment.PrecisionEnchantment;
-import com.brokenkeyboard.usefulspyglass.enchantment.SpotterEnchantment;
+import com.brokenkeyboard.usefulspyglass.SpyglassEnchantment;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpyglassItem;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -17,7 +15,7 @@ public abstract class EnchantmentMixin {
     @Inject(method = "canEnchant", at = @At(value = "HEAD"), cancellable = true)
     private void canEnchant(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
         Enchantment enchantment = ((Enchantment) (Object) this);
-        if (enchantment instanceof MarkingEnchantment || enchantment instanceof PrecisionEnchantment || enchantment instanceof SpotterEnchantment) {
+        if (enchantment instanceof SpyglassEnchantment) {
             cir.setReturnValue(stack.getItem() instanceof SpyglassItem);
         }
     }

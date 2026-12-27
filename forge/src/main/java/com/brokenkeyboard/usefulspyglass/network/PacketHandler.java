@@ -1,6 +1,6 @@
 package com.brokenkeyboard.usefulspyglass.network;
 
-import com.brokenkeyboard.usefulspyglass.ModRegistry;
+import com.brokenkeyboard.usefulspyglass.Constants;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
@@ -17,7 +17,7 @@ public class PacketHandler {
 
     public static void register() {
 
-        SimpleChannel network = NetworkRegistry.ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(ModRegistry.MOD_ID, "main"))
+        SimpleChannel network = NetworkRegistry.ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "main"))
                 .networkProtocolVersion(() -> "1")
                 .clientAcceptedVersions(string -> true)
                 .serverAcceptedVersions(string -> true)

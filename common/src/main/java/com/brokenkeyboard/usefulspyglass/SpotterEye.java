@@ -55,7 +55,7 @@ public class SpotterEye extends EyeOfEnder {
             entities.removeIf(entity -> !hasLOS(level(), entity.getEyePosition(), this.position(), this));
 
             for (LivingEntity entity : entities) {
-                ((MarkedEntitiesAccess)this.owner).us$getMarkedEntities().addEntity(entity, 100);
+                ((MarkedEntitiesAccess)this.owner).us$getMarkedEntities().addMarkedEntity(entity, 100);
             }
         } else if (!inPosition && this.position().distanceTo(position) < 1) {
             inPosition = true;
