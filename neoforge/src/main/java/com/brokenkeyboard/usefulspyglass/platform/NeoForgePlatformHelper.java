@@ -1,15 +1,14 @@
 package com.brokenkeyboard.usefulspyglass.platform;
 
-import com.brokenkeyboard.usefulspyglass.Curios;
+import com.brokenkeyboard.usefulspyglass.compat.CuriosCompat;
 import com.brokenkeyboard.usefulspyglass.EntityFinder;
 import com.brokenkeyboard.usefulspyglass.ModRegistry;
 import com.brokenkeyboard.usefulspyglass.UsefulSpyglass;
 import com.brokenkeyboard.usefulspyglass.api.event.BlockTooltipEvent;
 import com.brokenkeyboard.usefulspyglass.api.event.LivingTooltipEvent;
+import com.brokenkeyboard.usefulspyglass.compat.ShoulderSurfingCompat;
 import com.brokenkeyboard.usefulspyglass.network.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.SpyglassEnchPayload;
-import com.github.exopandora.shouldersurfing.api.client.ShoulderSurfing;
-import com.github.exopandora.shouldersurfing.api.model.PickContext;
 import com.google.common.collect.Maps;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -27,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.fml.ModList;
@@ -55,7 +53,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
         Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getTagEnchantmentLevel(targetEnchantment, stack1) > 0;
 
         return (EnchantmentHelper.getTagEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchant), stack) > 0)
-                || (ModList.get().isLoaded("curios") && Curios.checkCurios(player, predicate) && !ServerUtil.usingPrecision(player)
+                || (ModList.get().isLoaded("curios") && CuriosCompat.checkCurios(player, predicate) && !ServerUtil.usingPrecision(player)
                 && stack.getItem() != Items.SPYGLASS);
     }
 
@@ -66,7 +64,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
         return (EnchantmentHelper.getTagEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModRegistry.PRECISION),
                 player.getItemInHand(InteractionHand.OFF_HAND)) > 0)
-                || (ModList.get().isLoaded("curios") && Curios.checkCurios(player, predicate));
+                || (ModList.get().isLoaded("curios") && CuriosCompat.checkCurios(player, predicate));
     }
 
     @Override
@@ -84,11 +82,9 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public HitResult getHitResult(Camera camera, float partialTick, Player player) {
-        if (ModList.get().isLoaded("shouldersurfing") && ShoulderSurfing.getInstance().isShoulderSurfing()) {
-            PickContext pickContext = new PickContext.Builder(camera).withEntity(player).withFluidContext(ClipContext.Fluid.NONE).build();
-            return ShoulderSurfing.getInstance().getObjectPicker().pick(pickContext.toNewApi(), 100, partialTick, player);
-        }
-        return EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
+        return ModList.get().isLoaded("shouldersurfing")
+                ? ShoulderSurfingCompat.shoulderSurfingCompat(camera, partialTick, player)
+                : EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
     }
 
     @Override
