@@ -2,14 +2,13 @@ package com.brokenkeyboard.usefulspyglass;
 
 import com.brokenkeyboard.usefulspyglass.config.ClientConfig;
 import com.brokenkeyboard.usefulspyglass.config.CommonConfig;
-import com.brokenkeyboard.usefulspyglass.network.ClientHandler;
-import com.brokenkeyboard.usefulspyglass.network.ServerHandler;
+import com.brokenkeyboard.usefulspyglass.network.ClientUtil;
+import com.brokenkeyboard.usefulspyglass.network.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.SpyglassEnchPayload;
 import com.mojang.serialization.Codec;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EntityType;
@@ -42,16 +41,15 @@ import java.util.function.Supplier;
 
 import static com.brokenkeyboard.usefulspyglass.DrawOverlay.hitResult;
 
-@Mod(ModRegistry.MOD_ID)
+@Mod(Constants.MOD_ID)
 public class UsefulSpyglass {
 
     public static final ArrayList<Predicate<?>> PRECISION_COMPATIBLE = new ArrayList<>();
     public static final String IMC_ID = "precision";
 
-    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ModRegistry.MOD_ID);
-    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ModRegistry.MOD_ID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Constants.MOD_ID);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Constants.MOD_ID);
     public static final Supplier<AttachmentType<Double>> PRECISION_BONUS = ATTACHMENTS.register("precision_bonus", () -> AttachmentType.builder(() -> 1D).serialize(Codec.DOUBLE).build());
-    public static final Supplier<EntityType<?>> WATCHER_EYE = ENTITIES.register("watcher_eye", () -> ModRegistry.SPOTTER_EYE);
 
     public UsefulSpyglass(ModContainer container, IEventBus bus) {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
@@ -69,7 +67,7 @@ public class UsefulSpyglass {
         });
     }
 
-    @EventBusSubscriber(modid = ModRegistry.MOD_ID)
+    @EventBusSubscriber(modid = Constants.MOD_ID)
     public static class Events {
 
         @SubscribeEvent
@@ -78,7 +76,7 @@ public class UsefulSpyglass {
 
             registrar.playToServer(SpyglassEnchPayload.TYPE, SpyglassEnchPayload.STREAM_CODEC, (data, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer serverPlayer) {
-                    ServerHandler.handleEnchantments(serverPlayer);
+                    ServerUtil.handleEnchantments(serverPlayer);
                 }
             }));
         }
@@ -92,12 +90,12 @@ public class UsefulSpyglass {
         }
     }
 
-    @EventBusSubscriber(modid = ModRegistry.MOD_ID, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT)
     public static class ClientEvents {
 
         @SubscribeEvent
         public static void registerGUI(RegisterGuiLayersEvent event) {
-            event.registerAbove(VanillaGuiLayers.DEBUG_OVERLAY, ResourceLocation.fromNamespaceAndPath(ModRegistry.MOD_ID, "hud_base"), (gui, deltaTracker) -> {
+            event.registerAbove(VanillaGuiLayers.DEBUG_OVERLAY, ModRegistry.location("hud_base"), (gui, deltaTracker) -> {
                 if (!Minecraft.getInstance().options.hideGui && (!ModList.get().isLoaded("jade") || !ClientConfig.JADE_INTEGRATION.get()) &&
                         ((hitResult instanceof EntityHitResult && ClientConfig.DISPLAY_ENTITIES.get()) || (hitResult instanceof BlockHitResult && ClientConfig.DISPLAY_BLOCKS.get()))) {
                     DrawOverlay.drawGUI(gui);
@@ -107,12 +105,12 @@ public class UsefulSpyglass {
 
         @SubscribeEvent
         public static void registerRenders(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerEntityRenderer(ModRegistry.SPOTTER_EYE, context -> new ThrownItemRenderer<>(context, 1.0F, true));
+            event.registerEntityRenderer(ModRegistry.SPOTTER_EYE.value(), context -> new ThrownItemRenderer<>(context, 1.0F, true));
         }
 
         @SubscribeEvent
         public static void onClientTick(ClientTickEvent.Post event) {
-            ClientHandler.handleClientTick(Minecraft.getInstance());
+            ClientUtil.handleClientTick(Minecraft.getInstance());
         }
     }
 }

@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 
-public class ClientHandler {
+public class ClientUtil {
 
     public static void handleClientTick(Minecraft client) {
         if (client.player instanceof Player player && client.gameRenderer.getMainCamera() instanceof Camera camera && player.isScoping()) {

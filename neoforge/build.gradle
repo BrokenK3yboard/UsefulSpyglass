@@ -12,7 +12,7 @@ repositories {
 dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
-    implementation("maven.modrinth:jade:${jade_version}+neoforge")
+    implementation("maven.modrinth:jade:${jade_version_neoforge}+neoforge")
     implementation "maven.modrinth:shoulder-surfing-reloaded:${shoulder_surfing_version}+neoforge"
 }
 

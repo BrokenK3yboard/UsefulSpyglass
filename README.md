@@ -52,7 +52,7 @@ Below are examples that mod authors can use:
 ### Neoforge:
 
 ```
-@Mod.EventBusSubscriber(modid = ModRegistry.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT)
 public static class ClientEvents {
 
     @SubscribeEvent

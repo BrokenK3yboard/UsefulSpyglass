@@ -23,7 +23,7 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.function.Predicate;
 
-public class ServerHandler {
+public class ServerUtil {
 
     private static final Predicate<Player> USING_PRECISION = player -> !player.getCooldowns().isOnCooldown(Items.SPYGLASS) && Services.PLATFORM.hasPrecision(player) && player.isCrouching();
     private static final Predicate<LivingEntity> BOW = (entity -> entity.getUseItem().getItem() instanceof BowItem && (BowItem.getPowerForTime(entity.getTicksUsingItem()) >= 1.0F));

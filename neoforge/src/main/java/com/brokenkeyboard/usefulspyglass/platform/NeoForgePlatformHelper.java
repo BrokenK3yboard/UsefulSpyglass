@@ -6,7 +6,7 @@ import com.brokenkeyboard.usefulspyglass.ModRegistry;
 import com.brokenkeyboard.usefulspyglass.UsefulSpyglass;
 import com.brokenkeyboard.usefulspyglass.api.event.BlockTooltipEvent;
 import com.brokenkeyboard.usefulspyglass.api.event.LivingTooltipEvent;
-import com.brokenkeyboard.usefulspyglass.network.ServerHandler;
+import com.brokenkeyboard.usefulspyglass.network.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.SpyglassEnchPayload;
 import com.github.exopandora.shouldersurfing.api.client.ShoulderSurfing;
 import com.github.exopandora.shouldersurfing.api.model.PickContext;
@@ -18,6 +18,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -36,8 +38,15 @@ import net.neoforged.neoforgespi.language.IModInfo;
 import java.util.List;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends Entity> Holder<EntityType<T>> createEntity(String name, Supplier<EntityType.Builder<T>> entityFactory) {
+        return (Holder<EntityType<T>>) (Holder<?>) UsefulSpyglass.ENTITIES.register(name, () -> entityFactory.get().build(name));
+    }
 
     @Override
     public boolean hasSpyglassEnchant(Player player, ResourceKey<Enchantment> enchant) {
@@ -46,7 +55,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
         Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getTagEnchantmentLevel(targetEnchantment, stack1) > 0;
 
         return (EnchantmentHelper.getTagEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchant), stack) > 0)
-                || (ModList.get().isLoaded("curios") && Curios.checkCurios(player, predicate) && !ServerHandler.usingPrecision(player)
+                || (ModList.get().isLoaded("curios") && Curios.checkCurios(player, predicate) && !ServerUtil.usingPrecision(player)
                 && stack.getItem() != Items.SPYGLASS);
     }
 
@@ -77,7 +86,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public HitResult getHitResult(Camera camera, float partialTick, Player player) {
         if (ModList.get().isLoaded("shouldersurfing") && ShoulderSurfing.getInstance().isShoulderSurfing()) {
             PickContext pickContext = new PickContext.Builder(camera).withEntity(player).withFluidContext(ClipContext.Fluid.NONE).build();
-            return ShoulderSurfing.getInstance().getObjectPicker().pick(pickContext, 100, partialTick, player);
+            return ShoulderSurfing.getInstance().getObjectPicker().pick(pickContext.toNewApi(), 100, partialTick, player);
         }
         return EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
     }
