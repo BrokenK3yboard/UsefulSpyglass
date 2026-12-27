@@ -1,18 +1,16 @@
 package com.brokenkeyboard.usefulspyglass.platform;
 
-import com.brokenkeyboard.usefulspyglass.Curios;
+import com.brokenkeyboard.usefulspyglass.compat.CuriosCompat;
 import com.brokenkeyboard.usefulspyglass.EntityFinder;
 import com.brokenkeyboard.usefulspyglass.ModRegistry;
 import com.brokenkeyboard.usefulspyglass.UsefulSpyglass;
 import com.brokenkeyboard.usefulspyglass.api.event.BlockTooltipEvent;
 import com.brokenkeyboard.usefulspyglass.api.event.LivingTooltipEvent;
+import com.brokenkeyboard.usefulspyglass.compat.ShoulderSurfingCompat;
 import com.brokenkeyboard.usefulspyglass.util.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.PacketHandler;
-import com.github.exopandora.shouldersurfing.api.client.ShoulderSurfing;
-import com.github.exopandora.shouldersurfing.api.model.PickContext;
 import com.google.common.collect.Maps;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -24,7 +22,6 @@ import net.minecraft.world.item.SpyglassItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.common.MinecraftForge;
@@ -48,7 +45,7 @@ public class ForgePlatformHelper implements IPlatformHelper {
         Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getTagEnchantmentLevel(enchantment, stack1) > 0;
 
         return (EnchantmentHelper.getTagEnchantmentLevel(enchantment, stack) > 0) ||
-                (ModList.get().isLoaded("curios") && Curios.checkCurios(player, predicate) && !ServerUtil.usingPrecision(player)
+                (ModList.get().isLoaded("curios") && CuriosCompat.checkCurios(player, predicate) && !ServerUtil.usingPrecision(player)
                 && stack.getItem() != Items.SPYGLASS);
     }
 
@@ -57,7 +54,7 @@ public class ForgePlatformHelper implements IPlatformHelper {
         Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getTagEnchantmentLevel(ModRegistry.PRECISION, stack1) > 0;
 
         return (EnchantmentHelper.getTagEnchantmentLevel(ModRegistry.PRECISION, player.getItemInHand(InteractionHand.OFF_HAND)) > 0 ||
-                (ModList.get().isLoaded("curios") && Curios.checkCurios(player, predicate)));
+                (ModList.get().isLoaded("curios") && CuriosCompat.checkCurios(player, predicate)));
     }
 
     @Override
@@ -75,11 +72,9 @@ public class ForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public HitResult getHitResult(Camera camera, float partialTick, Player player) {
-        if (ModList.get().isLoaded("shouldersurfing") && ShoulderSurfing.getInstance().isShoulderSurfing()) {
-            PickContext pickContext = new PickContext.Builder(camera).withEntity(player).withFluidContext(ClipContext.Fluid.NONE).build();
-            return ShoulderSurfing.getInstance().getObjectPicker().pick(pickContext.toNewApi(), 100, partialTick, Minecraft.getInstance().gameMode);
-        }
-        return EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
+        return ModList.get().isLoaded("shouldersurfing")
+                ? ShoulderSurfingCompat.shoulderSurfingCompat(camera, partialTick, player)
+                : EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
     }
 
     @Override
