@@ -52,6 +52,7 @@ public class UsefulSpyglass {
     public static final Supplier<AttachmentType<Double>> PRECISION_BONUS = ATTACHMENTS.register("precision_bonus", () -> AttachmentType.builder(() -> 1D).serialize(Codec.DOUBLE).build());
 
     public UsefulSpyglass(ModContainer container, IEventBus bus) {
+        ModRegistry.bootstrap();
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
         ENTITIES.register(bus);

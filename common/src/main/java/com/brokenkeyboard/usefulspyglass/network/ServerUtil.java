@@ -37,7 +37,7 @@ public class ServerUtil {
         HitResult result = EntityFinder.getAimedObject(player.level(), player, player.getEyePosition(1.0F), player.getViewVector(1.0F).normalize());
 
         if (Services.PLATFORM.hasSpyglassEnchant(player, ModRegistry.MARKING) && result instanceof EntityHitResult entity) {
-            ((MarkedEntitiesAccess) player).us$getMarkedEntities().addEntity(entity.getEntity(), CommonConfig.MARKING_DURATION.get());
+            ((MarkedEntitiesAccess) player).us$getMarkedEntities().addMarkedEntity(entity.getEntity(), CommonConfig.MARKING_DURATION.get());
             player.getCooldowns().addCooldown(Items.SPYGLASS, (int) (CommonConfig.MARKING_DURATION.get() * 0.8));
         } else if (Services.PLATFORM.hasSpyglassEnchant(player, ModRegistry.SPOTTER)) {
             SpotterEye eye = new SpotterEye(player.level(), player.getX(), player.getY(0.5), player.getZ(), player);

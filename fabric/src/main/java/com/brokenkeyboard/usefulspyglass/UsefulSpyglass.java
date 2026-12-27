@@ -19,6 +19,7 @@ public class UsefulSpyglass implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModRegistry.bootstrap();
         NeoForgeConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.COMMON, CommonConfig.SPEC);
         PayloadTypeRegistry.playC2S().register(SpyglassEnchPayload.TYPE, SpyglassEnchPayload.STREAM_CODEC);
 

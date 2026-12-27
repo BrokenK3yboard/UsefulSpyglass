@@ -10,6 +10,7 @@ public class CommonConfig {
     public static ModConfigSpec.IntValue SPOTTER_RANGE;
     public static ModConfigSpec.IntValue SPOTTER_DURATION;
     public static ModConfigSpec.BooleanValue JADE_REQUIRES_SPYGLASS;
+    public static ModConfigSpec.DoubleValue TEAM_MARKING_RANGE;
 
     static {
         ModConfigSpec.Builder configBuilder = new ModConfigSpec.Builder();
@@ -40,5 +41,9 @@ public class CommonConfig {
         JADE_REQUIRES_SPYGLASS = builder
                 .comment("If enabled and Jade is installed, tooltips will not be shown unless using a spyglass.")
                 .define("Jade tooltips require spyglass", false);
+
+        TEAM_MARKING_RANGE = builder
+                .comment("When marking an entity, other players on the same team within this distance will also see the marked entity. Set to 0 to disable.")
+                .defineInRange("Marked entities team share range", 16D, 0D, 64D);
     }
 }

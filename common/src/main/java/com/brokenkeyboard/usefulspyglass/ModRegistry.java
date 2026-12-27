@@ -25,4 +25,7 @@ public class ModRegistry {
     public static ResourceLocation location(String name) {
         return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name);
     }
+
+    @SuppressWarnings("EmptyMethod")
+    public static void bootstrap() {}
 }
