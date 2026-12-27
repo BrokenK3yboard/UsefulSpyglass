@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(value = AbstractClientPlayer.class)
+@Mixin(value = AbstractClientPlayer.class, priority = 900)
 public class AbstractClientPlayerMixin {
 
     @ModifyReturnValue(method = "getFieldOfViewModifier", at = @At("RETURN"))

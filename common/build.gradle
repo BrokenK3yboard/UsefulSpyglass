@@ -22,7 +22,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "org.spongepowered:mixin:0.8.5"
+    compileOnly "org.spongepowered:mixin:0.8.7"
     implementation "com.google.code.findbugs:jsr305:3.0.1"
     compileOnly "io.github.llamalad7:mixinextras-common:0.5.5"
     annotationProcessor "io.github.llamalad7:mixinextras-common:0.5.5"

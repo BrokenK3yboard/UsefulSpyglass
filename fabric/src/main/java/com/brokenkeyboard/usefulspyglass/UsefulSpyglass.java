@@ -21,6 +21,7 @@ public class UsefulSpyglass implements ModInitializer {
     @Override
     public void onInitialize() {
         ForgeConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.COMMON, CommonConfig.SPEC);
+        Registry.register(BuiltInRegistries.ENTITY_TYPE, new ResourceLocation(Constants.MOD_ID, "watcher_eye"), ModRegistry.SPOTTER_EYE);
         ModRegistry.registerEnchantment(bind(BuiltInRegistries.ENCHANTMENT));
         ServerPlayNetworking.registerGlobalReceiver(MARKING_TYPE.getId(), (server, player, handler, buf, responseSender) -> ServerUtil.handleEnchantments(player));
     }
