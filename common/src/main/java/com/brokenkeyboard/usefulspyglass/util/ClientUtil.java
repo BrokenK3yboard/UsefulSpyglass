@@ -12,6 +12,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpyglassItem;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 public class ClientUtil {
@@ -39,5 +42,18 @@ public class ClientUtil {
             }
             object.setValue(result.getResult());
         }
+    }
+
+    // Shoulder surfing reloaded does not filter out Hitresult.MISS, air, or fluids by default
+    public static HitResult hitResultFilter(HitResult hitResult, Player player) {
+        if (hitResult == null || hitResult.getType() == HitResult.Type.MISS) {
+            return null;
+        } else if (hitResult instanceof BlockHitResult blockHit) {
+            BlockState state = player.level().getBlockState(blockHit.getBlockPos());
+            if (state.isAir() || !state.getFluidState().isEmpty()) {
+                return null;
+            }
+        }
+        return hitResult;
     }
 }

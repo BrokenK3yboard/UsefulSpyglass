@@ -16,7 +16,11 @@ public class SpyglassEnchPacket {
 
     public static void handle(SpyglassEnchPacket packet, Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> ServerUtil.handleEnchantments(context.getSender()));
+        context.enqueueWork(() -> {
+            if (context.getSender() != null) {
+                ServerUtil.handleEnchantments(context.getSender());
+            }
+        });
         supplier.get().setPacketHandled(true);
     }
 }
