@@ -5,7 +5,6 @@ import com.brokenkeyboard.usefulspyglass.api.event.BlockTooltipCallback;
 import com.brokenkeyboard.usefulspyglass.api.event.LivingTooltipCallback;
 import com.brokenkeyboard.usefulspyglass.compat.ShoulderSurfingCompat;
 import com.brokenkeyboard.usefulspyglass.compat.TrinketsCompat;
-import com.brokenkeyboard.usefulspyglass.network.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.SpyglassEnchPayload;
 import com.google.common.collect.Maps;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -25,10 +24,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 
@@ -37,32 +33,21 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-@SuppressWarnings("UnstableApiUsage")
 public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
-    @SuppressWarnings("unchecked")
+    public boolean isModLoaded(String name) {
+        return FabricLoader.getInstance().isModLoaded("jade");
+    }
+
+    @Override
     public <T extends Entity> Holder<EntityType<T>> createEntity(String name, Supplier<EntityType.Builder<T>> entityFactory) {
-        return (Holder<EntityType<T>>) (Holder<?>) Registry.registerForHolder(BuiltInRegistries.ENTITY_TYPE, ModRegistry.location(name), entityFactory.get().build(name));
+        return Registry.registerForHolder(BuiltInRegistries.ENTITY_TYPE, ModRegistry.identifier(name), entityFactory.get().build(ResourceKey.create(Registries.ENTITY_TYPE, ModRegistry.identifier(name))));
     }
 
     @Override
-    public boolean hasSpyglassEnchant(Player player, ResourceKey<Enchantment> enchant) {
-        ItemStack stack = player.getUseItem();
-        Holder<Enchantment> targetEnchantment = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchant);
-        Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getItemEnchantmentLevel(targetEnchantment, stack1) > 0;
-
-        return (EnchantmentHelper.getItemEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchant), stack) > 0)
-                || (FabricLoader.getInstance().isModLoaded("trinkets") && TrinketsCompat.checkTrinkets(player, predicate) && !ServerUtil.usingPrecision(player) && stack.getItem() != Items.SPYGLASS);
-    }
-
-    @Override
-    public boolean hasPrecision(Player player) {
-        Holder<Enchantment> targetEnchantment = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModRegistry.PRECISION);
-        Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getItemEnchantmentLevel(targetEnchantment, stack1) > 0;
-
-        return (EnchantmentHelper.getItemEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModRegistry.PRECISION), player.getItemInHand(InteractionHand.OFF_HAND)) > 0)
-                || (FabricLoader.getInstance().isModLoaded("trinkets") && TrinketsCompat.checkTrinkets(player, predicate));
+    public boolean hasSpyglassAsAccessory(Player player, Predicate<ItemStack> enchantedPredicate) {
+        return FabricLoader.getInstance().isModLoaded("trinkets") && TrinketsCompat.checkTrinkets(player, enchantedPredicate);
     }
 
     @Override
@@ -82,14 +67,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public HitResult getHitResult(Camera camera, float partialTick, Player player) {
-        return FabricLoader.getInstance().isModLoaded("shouldersurfing")
-                ? ShoulderSurfingCompat.shoulderSurfingCompat(camera, partialTick, player)
-                : EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
-    }
-
-    @Override
-    public void useSpyglassEnch() {
+    public void sendUseSpyglassEnchantmentPacket() {
         ClientPlayNetworking.send(new SpyglassEnchPayload());
     }
 
@@ -119,5 +97,10 @@ public class FabricPlatformHelper implements IPlatformHelper {
         FabricLoader.getInstance().getAllMods().forEach(modContainer ->
                 map.put(modContainer.getMetadata().getId(), modContainer.getMetadata().getName()));
         return map;
+    }
+
+    @Override
+    public HitResult getShoulderSurfingHitResult(Camera camera, float partialTick, Player player) {
+        return ShoulderSurfingCompat.shoulderSurfingCompat(camera, partialTick, player);
     }
 }

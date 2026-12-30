@@ -20,7 +20,7 @@ public class ServerPlayerMixin implements MarkedEntitiesAccess {
     private MarkedEntities US$MARKED_ENTITIES;
 
     @Inject(method = "<init>", at = @At(value = "RETURN"))
-    public void initMarkedEntities(MinecraftServer server, ServerLevel level, GameProfile profile, ClientInformation info, CallbackInfo ci) {
+    public void initMarkedEntities(MinecraftServer server, ServerLevel level, GameProfile gameProfile, ClientInformation clientInformation, CallbackInfo ci) {
         US$MARKED_ENTITIES = new MarkedEntities((ServerPlayer) (Object) this);
     }
 

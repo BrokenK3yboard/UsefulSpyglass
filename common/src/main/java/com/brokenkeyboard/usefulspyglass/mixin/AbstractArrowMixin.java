@@ -1,7 +1,7 @@
 package com.brokenkeyboard.usefulspyglass.mixin;
 
 import com.brokenkeyboard.usefulspyglass.platform.Services;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

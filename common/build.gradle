@@ -3,6 +3,10 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
+repositories {
+    maven { url 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
+}
+
 neoForge {
     neoFormVersion = neo_form_version
     // Automatically enable AccessTransformers if the file exists
@@ -10,22 +14,26 @@ neoForge {
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
-    parchment {
-        minecraftVersion = parchment_minecraft
-        mappingsVersion = parchment_version
-    }
-}
-
-repositories {
-    maven { url 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
 }
 
 dependencies {
-    compileOnly "org.spongepowered:mixin:0.8.7"
-    // fabric and neoforge both bundle mixinextras, so it is safe to use it in common
-    compileOnly "io.github.llamalad7:mixinextras-common:0.5.5"
-    annotationProcessor "io.github.llamalad7:mixinextras-common:0.5.5"
+    // Fabric and NeoForge both bundle Fabric Mixin, so it is safe to use it in common
+    // If you need to update, check what version they are using to see what is compatible
+    // https://github.com/neoforged/NeoForge/blob/26.1.x/gradle.properties#L37
+    // https://github.com/FabricMC/fabric-loader/blob/master/gradle.properties#L12
+    compileOnly "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"
+    // Fabric and NeoForge both bundle MixinExtras, so it is safe to use it in common
+    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.5'))
     api("fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:${forge_config_api_version}") { transitive = false }
+
+    constraints {
+        add("compileOnly", "org.ow2.asm:asm-commons:9.11.1") {
+            because("Vulnerable sponge-mixin dependency")
+        }
+        add ("compileOnly", "org.ow2.asm:asm-analysis:9.11.1") {
+            because("Vulnerable sponge-mixin dependency")
+        }
+    }
 }
 
 configurations {
@@ -45,4 +53,23 @@ artifacts {
 
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
+}
+
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'common')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'common')
+            }
+        }
+    }
 }

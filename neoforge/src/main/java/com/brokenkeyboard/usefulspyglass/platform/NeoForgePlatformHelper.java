@@ -1,13 +1,12 @@
 package com.brokenkeyboard.usefulspyglass.platform;
 
-import com.brokenkeyboard.usefulspyglass.compat.CuriosCompat;
 import com.brokenkeyboard.usefulspyglass.EntityFinder;
 import com.brokenkeyboard.usefulspyglass.ModRegistry;
 import com.brokenkeyboard.usefulspyglass.UsefulSpyglass;
 import com.brokenkeyboard.usefulspyglass.api.event.BlockTooltipEvent;
 import com.brokenkeyboard.usefulspyglass.api.event.LivingTooltipEvent;
+import com.brokenkeyboard.usefulspyglass.compat.CuriosCompat;
 import com.brokenkeyboard.usefulspyglass.compat.ShoulderSurfingCompat;
-import com.brokenkeyboard.usefulspyglass.network.ServerUtil;
 import com.brokenkeyboard.usefulspyglass.network.SpyglassEnchPayload;
 import com.google.common.collect.Maps;
 import net.minecraft.client.Camera;
@@ -16,21 +15,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforgespi.language.IModInfo;
 
 import java.util.List;
@@ -41,30 +37,19 @@ import java.util.function.Supplier;
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
+    public boolean isModLoaded(String modid) {
+        return FMLLoader.getCurrent().getLoadingModList().getModFileById(modid) != null;
+    }
+
+    @Override
     @SuppressWarnings("unchecked")
     public <T extends Entity> Holder<EntityType<T>> createEntity(String name, Supplier<EntityType.Builder<T>> entityFactory) {
-        return (Holder<EntityType<T>>) (Holder<?>) UsefulSpyglass.ENTITIES.register(name, () -> entityFactory.get().build(name));
+        return (Holder<EntityType<T>>) (Holder<?>) UsefulSpyglass.ENTITIES.register(name, () -> entityFactory.get().build(ResourceKey.create(Registries.ENTITY_TYPE, ModRegistry.identifier(name))));
     }
 
     @Override
-    public boolean hasSpyglassEnchant(Player player, ResourceKey<Enchantment> enchant) {
-        ItemStack stack = player.getUseItem();
-        Holder<Enchantment> targetEnchantment = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchant);
-        Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getTagEnchantmentLevel(targetEnchantment, stack1) > 0;
-
-        return (EnchantmentHelper.getTagEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchant), stack) > 0)
-                || (ModList.get().isLoaded("curios") && CuriosCompat.checkCurios(player, predicate) && !ServerUtil.usingPrecision(player)
-                && stack.getItem() != Items.SPYGLASS);
-    }
-
-    @Override
-    public boolean hasPrecision(Player player) {
-        Holder<Enchantment> targetEnchantment = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModRegistry.PRECISION);
-        Predicate<ItemStack> predicate = stack1 -> stack1.getItem() == Items.SPYGLASS && EnchantmentHelper.getTagEnchantmentLevel(targetEnchantment, stack1) > 0;
-
-        return (EnchantmentHelper.getTagEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ModRegistry.PRECISION),
-                player.getItemInHand(InteractionHand.OFF_HAND)) > 0)
-                || (ModList.get().isLoaded("curios") && CuriosCompat.checkCurios(player, predicate));
+    public boolean hasSpyglassAsAccessory(Player player, Predicate<ItemStack> enchantedPredicate) {
+        return ModList.get().isLoaded("curios") && CuriosCompat.checkCurios(player, enchantedPredicate);
     }
 
     @Override
@@ -81,15 +66,8 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public HitResult getHitResult(Camera camera, float partialTick, Player player) {
-        return ModList.get().isLoaded("shouldersurfing")
-                ? ShoulderSurfingCompat.shoulderSurfingCompat(camera, partialTick, player)
-                : EntityFinder.getAimedObject(player.level(), camera.getEntity(), camera.getPosition(), camera.getEntity().getViewVector(partialTick));
-    }
-
-    @Override
-    public void useSpyglassEnch() {
-        PacketDistributor.sendToServer(new SpyglassEnchPayload());
+    public void sendUseSpyglassEnchantmentPacket() {
+        ClientPacketDistributor.sendToServer(new SpyglassEnchPayload());
     }
 
     @Override
@@ -124,5 +102,10 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
             map.put(modid, name);
         }
         return map;
+    }
+
+    @Override
+    public HitResult getShoulderSurfingHitResult(Camera camera, float partialTick, Player player) {
+        return ShoulderSurfingCompat.shoulderSurfingCompat(camera, partialTick, player);
     }
 }

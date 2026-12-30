@@ -1,7 +1,7 @@
 package com.brokenkeyboard.usefulspyglass.mixin;
 
 import com.google.common.collect.ImmutableMap;
-import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -11,12 +11,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-public class UsefulSpyglassMixinPlugin implements IMixinConfigPlugin {
+@SuppressWarnings("RedundantMethodOverride")
+public class UsefulSpyglassMixinPluginNF implements IMixinConfigPlugin {
 
     private static final Map<String, Supplier<Boolean>> CONDITIONS = ImmutableMap.of(
-            "com.brokenkeyboard.usefulspyglass.mixin.RayTracingMixin", () -> LoadingModList.get().getModFileById("jade") != null,
-            "com.brokenkeyboard.usefulspyglass.mixin.WailaTickHandlerMixin", () -> LoadingModList.get().getModFileById("jade") != null,
-            "com.brokenkeyboard.usefulspyglass.mixin.AbstractClientPlayerMixin", () -> LoadingModList.get().getModFileById("spyglass_improvements") == null
+            "com.brokenkeyboard.usefulspyglass.mixin.RayTracingMixin", () -> FMLLoader.getCurrent().getLoadingModList().getModFileById("jade") != null,
+            "com.brokenkeyboard.usefulspyglass.mixin.WailaTickHandlerMixin", () -> FMLLoader.getCurrent().getLoadingModList().getModFileById("jade") != null
     );
 
     @Override

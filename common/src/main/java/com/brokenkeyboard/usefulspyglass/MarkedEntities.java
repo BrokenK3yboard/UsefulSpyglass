@@ -26,7 +26,7 @@ public class MarkedEntities {
             while(iterator.hasNext()) {
                 Map.Entry<UUID, Integer> entry = iterator.next();
                 if (entry.getValue() <= this.tickCount) {
-                    Entity entity = player.serverLevel().getEntity(entry.getKey());
+                    Entity entity = player.level().getEntity(entry.getKey());
                     iterator.remove();
                     if (entity != null) {
                         player.connection.send(createPacket(entity, false));
@@ -42,7 +42,7 @@ public class MarkedEntities {
         player.connection.send(createPacket(entity, true));
 
         if (CommonConfig.TEAM_MARKING_RANGE.get() > 0 && player.getTeam() != null) {
-            List<ServerPlayer> players = player.serverLevel().getPlayers(player1 ->
+            List<ServerPlayer> players = player.level().getPlayers(player1 ->
                     player != player1 && player1.isAlive() && !player1.isSpectator() && player.isAlliedTo(player1) && player.distanceTo(player1) <= CommonConfig.TEAM_MARKING_RANGE.get());
             for (ServerPlayer alliedPlayer : players) {
                 ((MarkedEntitiesAccess)alliedPlayer).us$getMarkedEntities().getMarkedEntities().put(entity.getUUID(), markingTime);

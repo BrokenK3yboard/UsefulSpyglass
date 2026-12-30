@@ -3,13 +3,12 @@
   "minVersion": "0.8",
   "package": "com.brokenkeyboard.usefulspyglass.mixin",
   "refmap": "${mod_id}.refmap.json",
-  "compatibilityLevel": "JAVA_21",
-  "plugin": "com.brokenkeyboard.usefulspyglass.mixin.UsefulSpyglassMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.brokenkeyboard.usefulspyglass.mixin.UsefulSpyglassMixinPluginFabric",
   "mixins": [
     "LivingEntityMixin"
   ],
   "client": [
-    "MPGameModeMixin",
     "RayTracingMixin",
     "WailaTickHandlerMixin"
   ],

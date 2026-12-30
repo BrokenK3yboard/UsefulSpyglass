@@ -12,16 +12,15 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.Optional;
 
-@SuppressWarnings("UnstableApiUsage")
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
 
-    @ModifyVariable(method = "hurt", at = @At(value = "HEAD"), argsOnly = true)
-    public float modifyDamage(float amount, @Local(argsOnly = true) DamageSource source) {
+    @ModifyVariable(method = "hurtServer", at = @At(value = "HEAD"), argsOnly = true, name = "damage")
+    public float modifyDamage(float damage, @Local(argsOnly = true, name = "source") DamageSource source) {
         if (source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof Projectile projectile) {
             Optional<Double> bonus = Optional.ofNullable(projectile.getAttached(UsefulSpyglass.PRECISION_BONUS));
-            return (float) (amount * bonus.orElse(1D));
+            return (float) (damage * bonus.orElse(1D));
         }
-        return amount;
+        return damage;
     }
 }

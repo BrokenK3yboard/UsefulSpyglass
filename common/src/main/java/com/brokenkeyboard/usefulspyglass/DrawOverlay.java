@@ -2,11 +2,9 @@ package com.brokenkeyboard.usefulspyglass;
 
 import com.brokenkeyboard.usefulspyglass.config.ClientConfig;
 import com.brokenkeyboard.usefulspyglass.platform.Services;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.core.BlockPos;
@@ -35,8 +33,7 @@ public class DrawOverlay {
     private static final Minecraft CLIENT = Minecraft.getInstance();
     public static HitResult hitResult = null;
 
-    @SuppressWarnings("deprecation")
-    public static void drawGUI(GuiGraphics graphics) {
+    public static void drawGUI(GuiGraphicsExtractor graphics) {
         int screenWidth = CLIENT.getWindow().getGuiScaledWidth();
         int screenHeight = CLIENT.getWindow().getGuiScaledHeight();
         int xPos = (int) (screenWidth * ClientConfig.HUD_X.get());
@@ -55,12 +52,13 @@ public class DrawOverlay {
         int rectangleHeight = isBlock && isOneLineTooltip && !hasExtraTooltips ? 18 : tooltipDimensions.baseTooltipsHeight + tooltipDimensions.extraTooltipsHeight + extraTooltipHeight;
         int yOffset = isBlock && isOneLineTooltip ? rectangleY + CLIENT.font.lineHeight - (CLIENT.font.lineHeight / 2) : rectangleY;
 
-        graphics.pose().pushPose();
-        graphics.drawManaged(() -> TooltipRenderUtil.renderTooltipBackground(graphics, rectangleX, rectangleY, tooltipDimensions.width, rectangleHeight, 400));
+        graphics.pose().pushMatrix();
+        graphics.nextStratum();
+        TooltipRenderUtil.extractTooltipBackground(graphics, rectangleX, rectangleY, tooltipDimensions.width, rectangleHeight, null);
 
         if (isBlock) {
             BlockState state = CLIENT.player.level().getBlockState(((BlockHitResult) hitResult).getBlockPos());
-            ItemStack stack = state.getBlock().getCloneItemStack(CLIENT.player.level(), ((BlockHitResult) hitResult).getBlockPos(), state);
+            ItemStack stack = state.getBlock().defaultBlockState().getCloneItemStack(CLIENT.player.level(), ((BlockHitResult) hitResult).getBlockPos(), false);
             int stackYPos = isOneLineTooltip ? rectangleY : rectangleY + tooltipDimensions.baseTooltipsHeight / 2 - 8;
             renderStack(graphics, stack, xPos - tooltipDimensions.baseTooltipsXOffset, stackYPos);
         }
@@ -78,7 +76,7 @@ public class DrawOverlay {
             info.render(graphics, xPos - tooltipDimensions.extraTooltipsXOffset, yOffset);
             yOffset += info.getHeight();
         }
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
     private static TooltipDimensions createTooltips(HitResult result, ArrayList<InfoTooltip> tooltips, ArrayList<InfoTooltip> eventTooltips) {
@@ -95,7 +93,7 @@ public class DrawOverlay {
                 InfoTooltip.Text text = new InfoTooltip.Text(tooltip);
                 tooltips.add(text);
                 tooltipsHeight.add(text.getHeight());
-                tooltipsWidth.setValue(Math.max(tooltipsWidth.getValue(), text.getWidth()));
+                tooltipsWidth.setValue(Math.max(tooltipsWidth.toInteger(), text.getWidth()));
             };
 
             createTextLines(createEntityTextLine, entityName, getEntityColor(entity));
@@ -110,7 +108,7 @@ public class DrawOverlay {
             InfoTooltip.MobStatus status = new InfoTooltip.MobStatus(map);
             tooltips.add(status);
             tooltipsHeight.add(status.getHeight());
-            tooltipsWidth.setValue(Math.max(tooltipsWidth.getValue(), status.getWidth()));
+            tooltipsWidth.setValue(Math.max(tooltipsWidth.toInteger(), status.getWidth()));
 
             if (ClientConfig.DISPLAY_NAMESPACE.get()) {
                 String namespace = MODLIST.get(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
@@ -127,7 +125,7 @@ public class DrawOverlay {
                 InfoTooltip.Text text = new InfoTooltip.BlockName(tooltip);
                 tooltips.add(text);
                 tooltipsHeight.add(text.getHeight());
-                tooltipsWidth.setValue(Math.max(tooltipsWidth.getValue(), text.getWidth()));
+                tooltipsWidth.setValue(Math.max(tooltipsWidth.toInteger(), text.getWidth()));
             };
 
             createTextLines(createBlockTextLine, blockName, ChatFormatting.WHITE);
@@ -144,13 +142,13 @@ public class DrawOverlay {
             InfoTooltip.Text text = new InfoTooltip.Text(component);
             eventTooltips.add(text);
             extraTooltipsHeight.add(text.getHeight());
-            extraTooltipsWidth.setValue(Math.max(extraTooltipsWidth.getValue(), text.getWidth()));
+            extraTooltipsWidth.setValue(Math.max(extraTooltipsWidth.toInteger(), text.getWidth()));
         }
 
-        int baseTooltipsXOffset = tooltipsWidth.getValue() / 2;
-        int extraTooltipsXOffset = tooltipsWidth.getValue() > extraTooltipsWidth.getValue() ? baseTooltipsXOffset : extraTooltipsWidth.getValue() / 2;
-        int width = Math.max(tooltipsWidth.getValue(), extraTooltipsWidth.getValue());
-        return new TooltipDimensions(baseTooltipsXOffset, tooltipsHeight.getValue(), extraTooltipsXOffset, extraTooltipsHeight.getValue(), width);
+        int baseTooltipsXOffset = tooltipsWidth.toInteger() / 2;
+        int extraTooltipsXOffset = tooltipsWidth.toInteger() > extraTooltipsWidth.toInteger() ? baseTooltipsXOffset : extraTooltipsWidth.toInteger() / 2;
+        int width = Math.max(tooltipsWidth.toInteger(), extraTooltipsWidth.toInteger());
+        return new TooltipDimensions(baseTooltipsXOffset, tooltipsHeight.toInteger(), extraTooltipsXOffset, extraTooltipsHeight.toInteger(), width);
     }
 
     private static void createTextLines(Consumer<ClientTooltipComponent> consumer, String text, ChatFormatting color) {
@@ -195,16 +193,12 @@ public class DrawOverlay {
         return ChatFormatting.WHITE;
     }
 
-    private static void renderStack(GuiGraphics graphics, ItemStack stack, int x, int y) {
-        graphics.pose().translate(0, 0, 400);
-        graphics.pose().pushPose();
-        Lighting.setupFor3DItems();
-        RenderSystem.enableDepthTest();
-        graphics.renderItem(stack, x, y);
-        graphics.renderItemDecorations(CLIENT.font, stack, x, y, null);
-        Lighting.setupForFlatItems();
-        RenderSystem.disableDepthTest();
-        graphics.pose().popPose();
+    private static void renderStack(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
+        graphics.nextStratum();
+        graphics.pose().pushMatrix();
+        graphics.item(stack, x, y);
+        graphics.itemDecorations(CLIENT.font, stack, x, y, null);
+        graphics.pose().popMatrix();
     }
 
     private record TooltipDimensions(int baseTooltipsXOffset, int baseTooltipsHeight, int extraTooltipsXOffset, int extraTooltipsHeight, int width) { }

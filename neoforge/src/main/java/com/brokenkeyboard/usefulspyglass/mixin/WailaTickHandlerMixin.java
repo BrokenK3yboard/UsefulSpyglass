@@ -14,8 +14,8 @@ import snownee.jade.overlay.WailaTickHandler;
 @Mixin(WailaTickHandler.class)
 public class WailaTickHandlerMixin {
 
-    @WrapOperation(method = "tickClient", at = @At(value = "INVOKE", target = "Lsnownee/jade/api/config/IWailaConfig$IConfigGeneral;shouldDisplayTooltip()Z"), require = 0)
-    private boolean shouldDisplayToolttip(IWailaConfig.IConfigGeneral instance, Operation<Boolean> original) {
+    @WrapOperation(method = "tickClient", at = @At(value = "INVOKE", target = "Lsnownee/jade/api/config/IWailaConfig$General;shouldDisplayTooltip()Z"), require = 0)
+    private boolean shouldDisplayToolttip(IWailaConfig.General instance, Operation<Boolean> original) {
         if (CommonConfig.JADE_REQUIRES_SPYGLASS.get() && Minecraft.getInstance().player != null) {
             return original.call(instance) && Minecraft.getInstance().player.isScoping();
         } else {

@@ -3,13 +3,12 @@
   "minVersion": "0.8",
   "package": "com.brokenkeyboard.usefulspyglass.mixin",
   "refmap": "${mod_id}.refmap.json",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.brokenkeyboard.usefulspyglass.mixin.UsefulSpyglassMixinPlugin",
   "mixins": [
     "AbstractArrowMixin",
     "EntityAccessor",
     "EyeOfEnderAccessor",
-    "EyeOfEnderMixin",
-    "ItemMixin",
     "PlayerMixin",
     "ProjectileWeaponItemMixin",
     "ServerEntityMixin",
@@ -18,7 +17,8 @@
     "TrackedEntityMixin"
   ],
   "client": [
-    "AbstractClientPlayerMixin"
+    "AbstractClientPlayerMixin",
+    "MPGameModeMixin"
   ],
   "server": [
   ],

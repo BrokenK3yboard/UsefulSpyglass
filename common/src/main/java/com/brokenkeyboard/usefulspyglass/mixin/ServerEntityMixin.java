@@ -24,7 +24,7 @@ public class ServerEntityMixin {
     private Entity entity;
 
     @ModifyExpressionValue(method = "sendPairingData", at = @At(value = "NEW", args = "class=net/minecraft/network/protocol/game/ClientboundSetEntityDataPacket"))
-    private @Coerce Packet<ClientGamePacketListener> us$modifyPacket(@Coerce Packet<ClientGamePacketListener> original, @Local(argsOnly = true) ServerPlayer player) {
+    private @Coerce Packet<ClientGamePacketListener> us$modifyPacket(@Coerce Packet<ClientGamePacketListener> original, @Local(argsOnly = true, name = "player") ServerPlayer player) {
         if (((MarkedEntitiesAccess) player).us$getMarkedEntities().getMarkedEntities().containsKey(entity.getUUID()) && original instanceof ClientboundSetEntityDataPacket packet) {
             byte entityData = entity.getEntityData().get(EntityAccessor.getDATA_SHARED_FLAGS_ID());
             packet.packedItems().add(new SynchedEntityData.DataValue<>(EntityAccessor.getDATA_SHARED_FLAGS_ID().id(),

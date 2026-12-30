@@ -1,18 +1,19 @@
 package com.brokenkeyboard.usefulspyglass;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 import java.util.Map;
 
 public abstract class InfoTooltip {
 
-    public static final ResourceLocation CONTAINER = ResourceLocation.withDefaultNamespace("hud/heart/container");
+    public static final Identifier CONTAINER = Identifier.withDefaultNamespace("hud/heart/container");
     abstract int getWidth();
     abstract int getHeight();
-    abstract void render(GuiGraphics graphics, int x, int y);
+    abstract void render(GuiGraphicsExtractor graphics, int x, int y);
 
     static class Text extends InfoTooltip {
         public final ClientTooltipComponent TOOLTIP;
@@ -28,11 +29,11 @@ public abstract class InfoTooltip {
 
         @Override
         int getHeight() {
-            return TOOLTIP.getHeight();
+            return TOOLTIP.getHeight(Minecraft.getInstance().font);
         }
 
         @Override
-        void render(GuiGraphics graphics, int x, int y) {
+        void render(GuiGraphicsExtractor graphics, int x, int y) {
             renderText(graphics, TOOLTIP, x, y);
         }
     }
@@ -50,11 +51,11 @@ public abstract class InfoTooltip {
 
         @Override
         public int getHeight() {
-            return TOOLTIP.getHeight();
+            return TOOLTIP.getHeight(Minecraft.getInstance().font);
         }
 
         @Override
-        void render(GuiGraphics graphics, int x, int y) {
+        void render(GuiGraphicsExtractor graphics, int x, int y) {
             renderText(graphics, TOOLTIP, x + 18, y);
         }
     }
@@ -81,7 +82,7 @@ public abstract class InfoTooltip {
         }
 
         @Override
-        void render(GuiGraphics graphics, int x, int y) {
+        void render(GuiGraphicsExtractor graphics, int x, int y) {
             int xOffset = x;
             for (Map.Entry<InfoTooltip.Icon, ClientTooltipComponent> entry : MOB_INFO.entrySet()) {
                 if (entry.getKey() == InfoTooltip.Icon.HEALTH) {
@@ -96,31 +97,31 @@ public abstract class InfoTooltip {
     }
 
     enum Icon {
-        HEALTH(ResourceLocation.withDefaultNamespace("hud/heart/full"), 9, 9),
-        ARMOR(ResourceLocation.withDefaultNamespace("hud/armor_full"),9, 9);
+        HEALTH(Identifier.withDefaultNamespace("hud/heart/full"), 9, 9),
+        ARMOR(Identifier.withDefaultNamespace("hud/armor_full"),9, 9);
 
-        public final ResourceLocation LOCATION;
+        public final Identifier LOCATION;
         public final int ICON_WIDTH;
         public final int ICON_HEIGHT;
 
-        Icon(ResourceLocation location, int iconWidth, int iconHeight) {
+        Icon(Identifier location, int iconWidth, int iconHeight) {
             this.LOCATION = location;
             this.ICON_WIDTH = iconWidth;
             this.ICON_HEIGHT = iconHeight;
         }
     }
 
-    private static void renderText(GuiGraphics graphics, ClientTooltipComponent component, int x, int y) {
-        graphics.pose().translate(0, 0, 400);
-        graphics.pose().pushPose();
-        component.renderText(Minecraft.getInstance().font, x, y, graphics.pose().last().pose(), graphics.bufferSource());
-        graphics.pose().popPose();
+    private static void renderText(GuiGraphicsExtractor graphics, ClientTooltipComponent component, int x, int y) {
+        graphics.nextStratum();
+        graphics.pose().pushMatrix();
+        component.extractText(graphics, Minecraft.getInstance().font, x, y);
+        graphics.pose().popMatrix();
     }
 
-    private static void renderIcon(GuiGraphics graphics, ResourceLocation location, int x, int y) {
-        graphics.pose().translate(0, 0, 400);
-        graphics.pose().pushPose();
-        graphics.blitSprite(location, x, y, 9, 9);
-        graphics.pose().popPose();
+    private static void renderIcon(GuiGraphicsExtractor graphics, Identifier identifier, int x, int y) {
+        graphics.nextStratum();
+        graphics.pose().pushMatrix();
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x, y, 9, 9);
+        graphics.pose().popMatrix();
     }
 }

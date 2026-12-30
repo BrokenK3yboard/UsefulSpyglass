@@ -6,6 +6,7 @@ import net.neoforged.bus.api.Event;
 
 import java.util.List;
 
+@SuppressWarnings("unused")
 public class LivingTooltipEvent extends Event {
 
     private final LivingEntity ENTITY;

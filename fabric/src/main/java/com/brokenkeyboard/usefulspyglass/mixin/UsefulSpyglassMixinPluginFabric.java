@@ -11,12 +11,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-public class UsefulSpyglassMixinPlugin implements IMixinConfigPlugin {
+@SuppressWarnings("RedundantMethodOverride")
+public class UsefulSpyglassMixinPluginFabric implements IMixinConfigPlugin {
 
     private static final Map<String, Supplier<Boolean>> CONDITIONS = ImmutableMap.of(
             "com.brokenkeyboard.usefulspyglass.mixin.RayTracingMixin", () -> FabricLoader.getInstance().isModLoaded("jade"),
-            "com.brokenkeyboard.usefulspyglass.mixin.WailaTickHandlerMixin", () -> FabricLoader.getInstance().isModLoaded("jade"),
-            "com.brokenkeyboard.usefulspyglass.mixin.AbstractClientPlayerMixin", () -> !FabricLoader.getInstance().isModLoaded("spyglass_improvements")
+            "com.brokenkeyboard.usefulspyglass.mixin.WailaTickHandlerMixin", () -> FabricLoader.getInstance().isModLoaded("jade")
     );
 
     @Override

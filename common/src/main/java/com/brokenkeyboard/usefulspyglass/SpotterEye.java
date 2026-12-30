@@ -15,13 +15,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
 public class SpotterEye extends EyeOfEnder {
 
     private ServerPlayer owner;
-    private Vec3 position;
+    private Vec3 targetPosition;
     public boolean inPosition = false;
 
     public SpotterEye(EntityType<? extends SpotterEye> type, Level level) {
@@ -34,13 +35,11 @@ public class SpotterEye extends EyeOfEnder {
     }
 
     @Override
-    public void signalTo(BlockPos pos) {
-        ((EyeOfEnderAccessor)this).setTx(pos.getX());
-        ((EyeOfEnderAccessor)this).setTy(pos.getY());
-        ((EyeOfEnderAccessor)this).setTz(pos.getZ());
+    public void signalTo(@NonNull Vec3 target) {
+        ((EyeOfEnderAccessor)this).setTarget(target);
         ((EyeOfEnderAccessor)this).setLife(80 - CommonConfig.SPOTTER_DURATION.get());
         ((EyeOfEnderAccessor)this).setSurviveAfterDeath(false);
-        position = pos.getCenter();
+        targetPosition = target;
     }
 
     @Override
@@ -57,7 +56,7 @@ public class SpotterEye extends EyeOfEnder {
             for (LivingEntity entity : entities) {
                 ((MarkedEntitiesAccess)this.owner).us$getMarkedEntities().addMarkedEntity(entity, 100);
             }
-        } else if (!inPosition && this.position().distanceTo(position) < 1) {
+        } else if (!inPosition && this.position().distanceTo(targetPosition) < 1) {
             inPosition = true;
         }
     }
