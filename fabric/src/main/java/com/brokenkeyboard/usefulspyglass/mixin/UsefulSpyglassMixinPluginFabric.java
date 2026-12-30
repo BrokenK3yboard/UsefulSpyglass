@@ -16,13 +16,12 @@ public class UsefulSpyglassMixinPluginFabric implements IMixinConfigPlugin {
 
     private static final Map<String, Supplier<Boolean>> CONDITIONS = ImmutableMap.of(
             "com.brokenkeyboard.usefulspyglass.mixin.RayTracingMixin", () -> FabricLoader.getInstance().isModLoaded("jade"),
-            "com.brokenkeyboard.usefulspyglass.mixin.WailaTickHandlerMixin", () -> FabricLoader.getInstance().isModLoaded("jade")
+            "com.brokenkeyboard.usefulspyglass.mixin.WailaTickHandlerMixin", () -> FabricLoader.getInstance().isModLoaded("jade"),
+            "com.brokenkeyboard.usefulspyglass.mixin.AbstractClientPlayerMixin", () -> !FabricLoader.getInstance().isModLoaded("spyglass_improvements")
     );
 
     @Override
-    public void onLoad(String s) {
-
-    }
+    public void onLoad(String s) {}
 
     @Override
     public String getRefMapperConfig() {
@@ -35,9 +34,7 @@ public class UsefulSpyglassMixinPluginFabric implements IMixinConfigPlugin {
     }
 
     @Override
-    public void acceptTargets(Set<String> set, Set<String> set1) {
-
-    }
+    public void acceptTargets(Set<String> set, Set<String> set1) {}
 
     @Override
     public List<String> getMixins() {
@@ -45,12 +42,8 @@ public class UsefulSpyglassMixinPluginFabric implements IMixinConfigPlugin {
     }
 
     @Override
-    public void preApply(String s, ClassNode classNode, String s1, IMixinInfo iMixinInfo) {
-
-    }
+    public void preApply(String s, ClassNode classNode, String s1, IMixinInfo iMixinInfo) {}
 
     @Override
-    public void postApply(String s, ClassNode classNode, String s1, IMixinInfo iMixinInfo) {
-
-    }
+    public void postApply(String s, ClassNode classNode, String s1, IMixinInfo iMixinInfo) {}
 }

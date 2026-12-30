@@ -16,7 +16,8 @@ public class UsefulSpyglassMixinPluginNF implements IMixinConfigPlugin {
 
     private static final Map<String, Supplier<Boolean>> CONDITIONS = ImmutableMap.of(
             "com.brokenkeyboard.usefulspyglass.mixin.RayTracingMixin", () -> FMLLoader.getCurrent().getLoadingModList().getModFileById("jade") != null,
-            "com.brokenkeyboard.usefulspyglass.mixin.WailaTickHandlerMixin", () -> FMLLoader.getCurrent().getLoadingModList().getModFileById("jade") != null
+            "com.brokenkeyboard.usefulspyglass.mixin.WailaTickHandlerMixin", () -> FMLLoader.getCurrent().getLoadingModList().getModFileById("jade") != null,
+            "com.brokenkeyboard.usefulspyglass.mixin.AbstractClientPlayerMixin", () -> FMLLoader.getCurrent().getLoadingModList().getModFileById("spyglass_improvements") == null
     );
 
     @Override
